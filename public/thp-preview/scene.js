@@ -36,64 +36,58 @@ function stage(g,src,f,u,r=1){
 const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),g=c.getContext('2d',{alpha:false}),b=$('#next'),hit=$('#hit'),panel=$('#panel'),back=$('#back'),poster=new Image(),rm=matchMedia('(prefers-reduced-motion: reduce)')
 const span=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight)
 let frame=0,target=0,run=0,last=0,shown=0,amount=0,opened=false,source=poster,r=1
-// One completed vertical gesture advances one chapter, regardless of momentum.
-const stops = [0,170,369,585]
-const compact = matchMedia('(max-width: 740px), (pointer: coarse)')
-let index = 0, finger = null, startFrame = 0, elapsed = 0
-const duration = .66
-function choose(i) {
- if(opened || amount || i === index || i < 0 || i >= stops.length)return
- index = i
- startFrame = frame
- elapsed = 0
- target = stops[i]
+// Native vertical scrolling remains available even before the media is ready.
+const stops=[0,170,369,585]
+const compact=matchMedia('(max-width: 740px), (any-pointer: coarse)')
+let index=0, startFrame=0, elapsed=0
+const duration=.66
+const sheets=[]
+const cell=document.createElement('canvas')
+cell.width=cell.height=576
+const tile=cell.getContext('2d')
+function renderMobile(){
+ if(!compact.matches)return
+ const scene=frame<=170?0:frame<=369?1:2
+ const n=Math.round(30*(frame-stops[scene])/(stops[scene+1]-stops[scene]))
+ const row=n===0?scene-1:scene, pos=n===0?29:n-1
+ if(row<0){source=poster;shown=0;draw();return}
+ const image=sheets[row]
+ if(!image?.naturalWidth)return
+ tile.drawImage(image,576*(pos%6),576*Math.floor(pos/6),576,576,0,0,576,576)
+ source=cell;shown=Math.round(frame);draw()
+}
+function loadMedia(){
+ if(compact.matches){
+  if(!sheets.length)for(let i=0;i<3;i++){
+   const sheet=new Image()
+   sheets.push(sheet)
+   sheet.onload=renderMobile
+   sheet.onerror=()=>{if(!v.getAttribute('src'))v.src=v.dataset.src}
+   sheet.src='/thp-preview/swipe-'+i+'.webp'
+  }
+  renderMobile()
+ }else if(!v.getAttribute('src'))v.src=v.dataset.src
+}
+function choose(i){
+ if(opened || i===index || i<0 || i>=stops.length)return
+ index=i
+ startFrame=frame
+ elapsed=0
+ target=stops[i]
  schedule()
 }
+const stepHeight=()=>Math.max(1,document.querySelector('.snap').offsetHeight)
 function modeChanged(){
- finger = null
  if(compact.matches){
-  index = stops.reduce((best,t,i)=>Math.abs(t-frame)<Math.abs(stops[best]-frame)?i:best,0)
-  startFrame = frame
-  target = stops[index]
-  elapsed = 0
-  schedule()
+  index=stops.reduce((best,t,i)=>Math.abs(t-frame)<Math.abs(stops[best]-frame)?i:best,0)
+  target=stops[index]; startFrame=frame;elapsed=0
+  scrollTo({top:index*stepHeight(),behavior:'instant'})
  }else{
   scrollTo({top:frame/610*span(),behavior:'instant'})
-  sync()
  }
+ loadMedia();sync()
 }
 compact.addEventListener('change',modeChanged)
-addEventListener('touchstart',e=>{
- finger = null
- if(!compact.matches || opened || amount || e.touches.length!==1 || (window.visualViewport?.scale||1)>1)return
- const t=e.touches[0]
- finger={id:t.identifier,x:t.clientX,y:t.clientY}
-},{passive:true})
-addEventListener('touchcancel',()=>{finger=null},{passive:true})
-addEventListener('touchend',e=>{
- const first=finger
- finger=null
- if(!first || e.touches.length || opened || !compact.matches)return
- const t=e.changedTouches[0]
- if(t.identifier!==first.id)return
- const dy=first.y-t.clientY, dx=first.x-t.clientX
- if(Math.abs(dy)<32 || Math.abs(dy)<Math.abs(dx)*1.2)return
- if(e.cancelable)e.preventDefault()
- choose(index+Math.sign(dy))
-},{passive:false})
-let wheelTimer, wheelTotal=0, wheelDone=false
-addEventListener('wheel',e=>{
- if(!compact.matches || opened || e.ctrlKey || Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
- clearTimeout(wheelTimer)
- wheelTimer=setTimeout(()=>{wheelTotal=0;wheelDone=false},200)
- wheelTotal+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
- if(!wheelDone&&Math.abs(wheelTotal)>=26){wheelDone=true;choose(index+Math.sign(wheelTotal))}
-},{passive:true})
-addEventListener('keydown',e=>{
- if(!compact.matches||opened||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
- const n={ArrowDown:index+1,PageDown:index+1,ArrowUp:index-1,PageUp:index-1,Home:0,End:3}[e.key]
- if(n!==undefined){e.preventDefault();choose(n)}
-})
 
 function draw(){
  if(source===poster&&!poster.naturalWidth)return
@@ -113,7 +107,7 @@ function tick(now){
  if(!opened&&!amount&&compact.matches){
  elapsed=Math.min(duration,elapsed+dt)
  frame=rm.matches||elapsed>=duration?target:mix(startFrame,target,smooth(elapsed/duration))
- seek()
+ renderMobile();if(sheets.some(img=>img.complete&&!img.naturalWidth))seek()
  }else if(!opened&&!amount){frame+=(target-frame)*(1-Math.exp(-17*dt));if(Math.abs(target-frame)<.35||rm.matches)frame=target;seek()}
  if(amount!==Number(opened)){amount=rm.matches?Number(opened):clamp(amount+(opened?1:-1)*dt/.46);draw()
  if(!amount){hit.focus({preventScroll:true});sync()}}
@@ -122,7 +116,11 @@ function tick(now){
 function schedule(){if(!run){last=performance.now();run=requestAnimationFrame(tick)}}
 function sync(){
  if(opened)return
- if(compact.matches){schedule();return}
+ if(compact.matches){
+  const position=Math.min(3,Math.max(0,scrollY/stepHeight()))
+  if(Math.abs(position-index)>.49)choose(Math.round(position))
+  schedule();return
+ }
  let f=clamp(scrollY/span())*610
  target=rm.matches?(f<85?0:f<280?170:f<460?369:585):f
  schedule()
@@ -133,23 +131,45 @@ function show(on){
  document.documentElement.classList.toggle('inside',on)
  panel.inert=!on;panel.setAttribute('aria-hidden',String(!on));b.disabled=on
  if(on){
- finger=null
+ 
  let k=info(shown).k
  Array.from(panel.children).forEach((e,i)=>e.hidden=i!==k)
  panel.scrollTop=0;back.focus({preventScroll:true})
- }else if(!v.seeking&&v.readyState>=2){shown=Math.round(v.currentTime*48);source=v}
+ }else if(!compact.matches&&!v.seeking&&v.readyState>=2){shown=Math.round(v.currentTime*48);source=v}
  schedule()
 }
 hit.onclick=()=>show(true);back.onclick=()=>show(false)
 addEventListener('keydown',e=>{if(e.key==='Escape')show(false)})
-b.onclick=()=>{if(compact.matches){choose((index+1)%stops.length);return}let f=610*scrollY/span();scrollTo({top:([170,369,585,610].find(x=>x>f+1&&f<575)||0)*span()/610,behavior:rm.matches?'instant':'smooth'})}
+b.onclick=()=>{if(compact.matches){const i=(index+1)%stops.length;choose(i);scrollTo({top:i*stepHeight(),behavior:'instant'});return}let f=610*scrollY/span();scrollTo({top:([170,369,585,610].find(x=>x>f+1&&f<575)||0)*span()/610,behavior:rm.matches?'instant':'smooth'})}
 poster.onload=draw;poster.src=v.poster
-v.onloadeddata=()=>{source=v;draw();sync();seek()}
-v.onseeked=()=>{if(!opened){source=v;shown=Math.round(v.currentTime*48);draw();seek()}}
+v.onloadeddata=()=>{if(compact.matches&&sheets.every(img=>img.naturalWidth))return;source=v;draw();sync();seek()}
+v.onseeked=()=>{if(compact.matches&&sheets.every(img=>img.naturalWidth))return;if(!opened){source=v;shown=Math.round(v.currentTime*48);draw();seek()}}
 addEventListener('scroll',sync,{passive:true});addEventListener('resize',()=>{resize();sync()});rm.addEventListener('change',sync)
-document.fonts.load?.('60px BoldFace').then(draw);document.fonts.ready.then(draw);resize();sync()
+document.fonts.load?.('60px BoldFace').then(draw);document.fonts.ready.then(draw);resize();loadMedia();sync()
 panel.addEventListener?.('toggle',e=>{
  if(!opened||!e.target.open)return
  let summary=e.target.firstElementChild,rect=summary.getBoundingClientRect(),area=panel.getBoundingClientRect()
  if(rect.y<area.y||rect.bottom+105>area.bottom)panel.scrollTo({top:panel.scrollTop+rect.y-area.y,behavior:rm.matches?'instant':'smooth'})
 },true)
+
+// Short swipes can fall below a browser's snap threshold. Complete just one
+// adjacent step on release, leaving native scroll in charge on cancellation.
+let swipeStart
+addEventListener('touchstart',e=>{
+ swipeStart=null
+ if(!compact.matches||opened||amount||e.touches.length!==1)return
+ const t=e.touches[0]
+ swipeStart={x:t.clientX,y:t.clientY,from:index}
+},{passive:true})
+addEventListener('touchcancel',()=>{swipeStart=null},{passive:true})
+addEventListener('touchend',e=>{
+ const a=swipeStart
+ swipeStart=null
+ if(!a||opened||e.touches.length||!compact.matches||!e.changedTouches.length)return
+ const t=e.changedTouches[0],dy=a.y-t.clientY
+ if(Math.abs(dy)<32||Math.abs(dy)<1.2*Math.abs(t.clientX-a.x))return
+ const i=Math.max(0,Math.min(3,a.from+Math.sign(dy)))
+ if(e.cancelable)e.preventDefault()
+ scrollTo({top:i*stepHeight(),behavior:'instant'})
+ choose(i)
+},{passive:false})

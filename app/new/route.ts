@@ -14,14 +14,18 @@ const documentMarkup = String.raw`<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Team Hair Pro — Signature</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/thp-preview/scene.css">
+<link rel="stylesheet" href="/thp-preview/scene.css?v=3">
 </head>
 <body>
 <main>
-<video playsinline muted preload="auto" poster="/thp-preview/intro.jpg" src="/thp-preview/motion.mp4">
+<video playsinline muted preload="auto" poster="/thp-preview/intro.jpg" data-src="/thp-preview/motion.mp4">
 </video>
 <canvas role="img" aria-label="Team Hair Pro logo transforms into scissors, a ring dryer and a flat iron">
 </canvas>
+<div class="snap" aria-hidden="true"></div>
+<div class="snap" aria-hidden="true"></div>
+<div class="snap" aria-hidden="true"></div>
+<div class="snap" aria-hidden="true"></div>
 </main>
 <header>
 <a href="tel:+12019271711" title="201-927-1711">
@@ -227,7 +231,7 @@ const documentMarkup = String.raw`<!doctype html>
 <a href="tel:+12019271711">201-927-1711 ↗</a>
 </section>
 </aside>
-<script src="/thp-preview/scene.js">
+<script src="/thp-preview/scene.js?v=3">
 </script>
 </body>
 </html>`;
