@@ -6,10 +6,20 @@ function info(f){
 // Sample the four corners from the current frame. Feather only its outer margin.
 const tint=document.createElement('canvas'),layer=document.createElement('canvas')
 tint.width=tint.height=2
-const tone=tint.getContext('2d'),art=layer.getContext('2d')
+const tone=tint.getContext('2d',{willReadFrequently:true}),art=layer.getContext('2d')
 // Settled chapters use the original 3D renders with alpha. During panel
 // motion only the foreground moves. The full-page tint stays in place.
 const cutouts=document.createElement('img')
+const theme=document.querySelector('meta[name="theme-color"]')
+let previousEdge=''
+function syncEdge(){
+ const p=tone.getImageData(0,1,2,1).data
+ const edge='#'+[0,1,2].map(i=>Math.round((p[i]+p[i+4])/2).toString(16).padStart(2,'0')).join('')
+ if(edge===previousEdge)return
+ previousEdge=edge
+ document.documentElement.style.setProperty('--edge',edge)
+ theme.content=edge
+}
 function composite(g,src,x,y,s,w,h,cutoutIndex=-1){
  const width=src.videoWidth||src.naturalWidth||src.width
  if(!width)return
@@ -18,6 +28,7 @@ function composite(g,src,x,y,s,w,h,cutoutIndex=-1){
   tone.drawImage(src,col*(width-8),row*(width-8),8,8,col,row,1,1)
  }
  g.imageSmoothingEnabled=true
+ syncEdge()
  g.drawImage(tint,-w/2,-h/2,2*w,2*h)
  if(cutoutIndex>=0 && cutouts.naturalWidth){
   const side=cutouts.naturalHeight
@@ -128,7 +139,9 @@ function draw(){
 }
 function resize(){
  r=Math.min(devicePixelRatio||1,2300/Math.max(innerWidth,innerHeight))
- c.width=Math.round(c.clientWidth*r);c.height=Math.round(c.clientHeight*r);draw()
+ const w=Math.round(c.clientWidth*r),h=Math.round(c.clientHeight*r)
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ draw()
 }
 function seek(){if(v.readyState>=1&&!v.seeking&&Math.abs(v.currentTime-Math.round(frame)/48)>.009)v.currentTime=Math.round(frame)/48}
 function tick(now){
@@ -164,7 +177,7 @@ b.onclick=()=>choose((index+1)%stops.length)
 poster.onload=draw;poster.src=v.poster
 v.onloadeddata=()=>{if(compact.matches&&sheets.every(img=>img.naturalWidth))return;source=v;draw();sync();seek()}
 v.onseeked=()=>{if(compact.matches&&sheets.every(img=>img.naturalWidth))return;if(!opened){source=v;shown=Math.round(v.currentTime*48);draw();seek()}}
-addEventListener('resize',()=>{resize();sync()});rm.addEventListener('change',sync)
+window.visualViewport?.addEventListener('resize',resize);addEventListener('resize',()=>{resize();sync()});rm.addEventListener('change',sync)
 document.fonts.load?.('60px BoldFace').then(draw);document.fonts.ready.then(draw);resize();loadMedia();sync()
 panel.addEventListener?.('toggle',e=>{
  if(!opened||!e.target.open)return

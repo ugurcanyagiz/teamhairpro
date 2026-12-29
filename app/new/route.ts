@@ -12,10 +12,11 @@ const documentMarkup = String.raw`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fee9df">
 <title>Team Hair Pro — Signature</title>
 <meta name="robots" content="noindex">
 <link rel="preload" as="image" href="/thp-preview/tools-alpha.webp" media="(max-width: 740px), (any-pointer: coarse)">
-<link rel="stylesheet" href="/thp-preview/scene.css?v=6">
+<link rel="stylesheet" href="/thp-preview/scene.css?v=8">
 </head>
 <body>
 <main>
@@ -25,10 +26,12 @@ const documentMarkup = String.raw`<!doctype html>
 </canvas>
 </main>
 <header>
-<a href="tel:+12019271711" title="201-927-1711">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h4l2 5-2.5 2.5q2 4 6 6L16 14l5 2v4q0 2-4 1C9 19 5 15 3 7Q2 3 4 3Z"/></svg>Call Us</a>
-<a href="https://www.instagram.com/teamhairpro/" target="_blank" rel="noopener" title="@teamhairpro">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r=".55"/></svg>Instagram</a>
+<a class="social call" href="tel:+12019271711" title="201-927-1711" aria-label="Call Us">
+<svg aria-hidden="true" viewBox="0 0 32 32" fill="white"><path d="M8.2 3.5c1.2-.5 2.2-.1 2.8 1.1l2.6 5.7c.4.9.2 1.8-.6 2.5l-2.1 1.8c1.4 2.7 3.8 5.1 6.5 6.5l1.8-2.1c.7-.8 1.6-1 2.5-.6l5.7 2.6c1.2.6 1.6 1.6 1.1 2.8-1.5 3.5-3.8 5.5-7.6 4.6C13 26.5 5.5 19 3.6 11.1 2.7 7.3 4.7 5 8.2 3.5Z"/></svg>
+</a>
+<a class="social instagram" href="https://www.instagram.com/teamhairpro/" target="_blank" rel="noopener" title="@teamhairpro" aria-label="Instagram">
+<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2.65"><rect x="3.3" y="3.3" width="25.4" height="25.4" rx="7.5"/><circle cx="16" cy="16" r="6.1"/><circle cx="23.6" cy="8.5" r="1.65" fill="white" stroke="none"/></svg>
+</a>
 <a id="reserve" href="https://www.vagaro.com/teamhairpro/services"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="24" height="23" rx="6"/><path d="M10 3v6M20 3v6M4 13h22M10 21l3.4 3.2L20 18"/><path fill="#fff1b6" stroke="none" d="M27 0q0 5 5 6-5 1-5 6-1-5-6-6 5-1 6-6"/></svg>Book Now
 </a>
 </header>
@@ -174,7 +177,7 @@ const documentMarkup = String.raw`<!doctype html>
 <a href="tel:+12019271711">201-927-1711 ↗</a>
 </section>
 </aside>
-<script src="/thp-preview/scene.js?v=7">
+<script src="/thp-preview/scene.js?v=8">
 </script>
 </body>
 </html>`;
