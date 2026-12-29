@@ -187,7 +187,7 @@ const documentMarkup = String.raw`<!doctype html>
 <a href="tel:+12019271711">201-927-1711 ↗</a>
 </section>
 </aside>
-<script src="/thp-preview/scene.js?v=8">
+<script src="/thp-preview/scene.js?v=10">
 </script>
 </body>
 </html>`;

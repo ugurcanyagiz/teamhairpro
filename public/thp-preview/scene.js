@@ -81,7 +81,8 @@ let frame=0,target=0,run=0,last=0,shown=0,amount=0,opened=false,source=poster,r=
 const stops=[0,170,369,585]
 const compact=matchMedia('(max-width: 740px), (any-pointer: coarse)')
 let index=0, startFrame=0, elapsed=0
-const duration=.66
+const duration=.54
+const glide=t=>smooth(t+.22*t*(1-t))
 const sheets=[]
 const cell=document.createElement('canvas')
 cell.width=cell.height=576
@@ -145,16 +146,16 @@ function resize(){
 }
 function seek(){if(v.readyState>=1&&!v.seeking&&Math.abs(v.currentTime-Math.round(frame)/48)>.009)v.currentTime=Math.round(frame)/48}
 function tick(now){
- run=0;let dt=Math.min(.05,(now-last)/1000);last=now
+ run=0;let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now
  if(!opened&&!amount){
  elapsed=Math.min(duration,elapsed+dt)
- frame=rm.matches||elapsed>=duration?target:mix(startFrame,target,smooth(elapsed/duration))
+ frame=rm.matches||elapsed>=duration?target:mix(startFrame,target,glide(elapsed/duration))
  if(compact.matches)renderMobile()
  if(!compact.matches||sheets.some(img=>img.complete&&!img.naturalWidth)){seek();if(frame===target&&!v.seeking)draw()}
  }
  if(amount!==Number(opened)){amount=rm.matches?Number(opened):clamp(amount+(opened?1:-1)*dt/.46);draw()
  if(!amount){hit.focus({preventScroll:true});sync()}}
- if((!opened&&frame!==target)||amount!==Number(opened))schedule()
+ if((!opened&&frame!==target)||amount!==Number(opened))run=requestAnimationFrame(tick)
 }
 function schedule(){if(!run){last=performance.now();run=requestAnimationFrame(tick)}}
 function sync(){if(!opened)schedule()}
@@ -196,7 +197,7 @@ addEventListener('touchstart',e=>{
 function swipe(e,t){
  if(!contact||opened||!t||t.identifier!==contact.id)return
  const dy=contact.y-t.clientY, dx=contact.x-t.clientX
- if(!contact.used && (Math.abs(dy)<28||Math.abs(dy)<1.15*Math.abs(dx)))return
+ if(!contact.used && (Math.abs(dy)<21||Math.abs(dy)<1.15*Math.abs(dx)))return
  if(e.cancelable)e.preventDefault()
  suppressClickUntil=performance.now()+320
  if(contact.used)return
@@ -228,7 +229,7 @@ addEventListener('wheel',e=>{
  wheelLast=now
  if(wheelUsed||contact)return
  wheelSum+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
- if(Math.abs(wheelSum)>=20){wheelUsed=true;choose(index+Math.sign(wheelSum))}
+ if(Math.abs(wheelSum)>=16){wheelUsed=true;choose(index+Math.sign(wheelSum))}
 },{passive:false})
 addEventListener('keydown',e=>{
  if(opened||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
