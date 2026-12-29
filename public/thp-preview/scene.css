@@ -51,3 +51,34 @@ section.profile:not([hidden]){display:flex;gap:6%;align-items:center;padding-top
 #panel{overflow-anchor:none}
 @media(max-height:530px) and (min-width:740px){#panel{top:27%;bottom:17%}#back{top:17%}}
 .profile img{border-radius:0 0 50% 50% / 0 0 29% 29%;filter:drop-shadow(0 14px 10px rgba(103,47,38,.14));transform:translateY(-5%)}.inside .profile:not([hidden]) img{animation:floatAndy 5.6s ease-in-out infinite}@keyframes floatAndy{0%,100%{transform:translateY(-5%)}50%{transform:translateY(-7.2%)}}
+
+header{align-items:center}
+header a{white-space:nowrap}
+#reserve{min-width:156px;height:56px;padding:0 23px;gap:10px;font:17px BoldFace;letter-spacing:-.035em;color:#fff;background:linear-gradient(115deg,#dc2446,#bf0b48);border:1px solid #ffffff59;box-shadow:0 6px 16px #ae154832,inset 0 1px #ffffff30;transition:transform .2s,box-shadow .2s;touch-action:manipulation}
+#reserve svg{display:block;width:27px;height:27px}
+#reserve:hover{transform:translateY(-2px);box-shadow:0 8px 20px #ae15484a}
+#reserve:active{transform:scale(.96)}
+#reserve:focus-visible{outline:3px solid #291026;outline-offset:3px}
+@media(max-width:740px),(pointer:coarse){
+ html,body{height:100%;overflow:hidden;overscroll-behavior-y:none}
+ main{height:100%}
+ html:not(.inside) body{touch-action:pan-x pinch-zoom}
+ #panel{touch-action:pan-y pinch-zoom}
+ #next{width:44px;height:44px}
+}
+@media(max-width:740px),(max-height:530px){
+ header{top:max(14px,env(safe-area-inset-top));left:3%;right:3%;gap:5px}
+ header a{height:44px;padding:0 9px;font-size:12px;gap:5px}
+ #reserve{min-width:132px;height:52px;padding:0 14px;font-size:15px;gap:7px}
+ #reserve svg{width:24px;height:24px}
+}
+@media(max-width:364px){
+ header a:not(#reserve) svg{display:none}
+ header a:not(#reserve){padding:0 7px}
+ #reserve{min-width:122px;padding:0 10px;gap:5px}
+}
+@media(max-width:315px){
+ header a:not(#reserve){width:40px;font-size:0;gap:0}
+ header a:not(#reserve) svg{display:block;width:18px}
+}
+@media(max-height:530px){header{top:6px}#reserve{height:46px}#back{top:17%}}

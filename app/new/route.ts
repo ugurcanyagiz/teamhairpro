@@ -28,7 +28,7 @@ const documentMarkup = String.raw`<!doctype html>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h4l2 5-2.5 2.5q2 4 6 6L16 14l5 2v4q0 2-4 1C9 19 5 15 3 7Q2 3 4 3Z"/></svg>Call Us</a>
 <a href="https://www.instagram.com/teamhairpro/" target="_blank" rel="noopener" title="@teamhairpro">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r=".55"/></svg>Instagram</a>
-<a id="reserve" href="https://www.vagaro.com/teamhairpro/services">Book now<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg>
+<a id="reserve" href="https://www.vagaro.com/teamhairpro/services"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="24" height="23" rx="6"/><path d="M10 3v6M20 3v6M4 13h22M10 21l3.4 3.2L20 18"/><path fill="#fff1b6" stroke="none" d="M27 0q0 5 5 6-5 1-5 6-1-5-6-6 5-1 6-6"/></svg>Book Now
 </a>
 </header>
 <button id="next" aria-label="Next scene">
