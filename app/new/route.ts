@@ -14,6 +14,7 @@ const documentMarkup = String.raw`<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Team Hair Pro — Signature</title>
 <meta name="robots" content="noindex">
+<link rel="preload" as="image" href="/thp-preview/tools-alpha.webp" media="(max-width: 740px), (any-pointer: coarse)">
 <link rel="stylesheet" href="/thp-preview/scene.css?v=6">
 </head>
 <body>
@@ -173,7 +174,7 @@ const documentMarkup = String.raw`<!doctype html>
 <a href="tel:+12019271711">201-927-1711 ↗</a>
 </section>
 </aside>
-<script src="/thp-preview/scene.js?v=5">
+<script src="/thp-preview/scene.js?v=7">
 </script>
 </body>
 </html>`;

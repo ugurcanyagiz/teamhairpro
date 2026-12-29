@@ -7,7 +7,10 @@ function info(f){
 const tint=document.createElement('canvas'),layer=document.createElement('canvas')
 tint.width=tint.height=2
 const tone=tint.getContext('2d'),art=layer.getContext('2d')
-function composite(g,src,x,y,s,w,h){
+// Settled chapters use the original 3D renders with alpha. During panel
+// motion only the foreground moves. The full-page tint stays in place.
+const cutouts=document.createElement('img')
+function composite(g,src,x,y,s,w,h,cutoutIndex=-1){
  const width=src.videoWidth||src.naturalWidth||src.width
  if(!width)return
  for(let i=0;i<4;i++){
@@ -16,6 +19,11 @@ function composite(g,src,x,y,s,w,h){
  }
  g.imageSmoothingEnabled=true
  g.drawImage(tint,-w/2,-h/2,2*w,2*h)
+ if(cutoutIndex>=0 && cutouts.naturalWidth){
+  const side=cutouts.naturalHeight
+  g.drawImage(cutouts,cutoutIndex*side,0,side,side,x,y,s,s)
+  return
+ }
  const n=Math.min(width,1080)
  if(layer.width!==n)layer.width=layer.height=n
  art.globalCompositeOperation='source-over'
@@ -38,13 +46,13 @@ function stage(g,src,f,u,r=1){
  const s=Math.max(1,Math.round(mix(size,m?Math.min(w*.18,h*.104):Math.min(.42*w,.48*h),u)))
  const cx=mix(w*.5,w*(m?.745:.253),u),cy=mix(h*mix(.47,narrow?.435:.37,a),h*(m?(narrow?.235:Math.max(.17,96*r/h)):.422),u)
  const x=Math.max(0,Math.round(cx-s/2)),y=Math.max(0,Math.round(cy-s/2))
- composite(g,src,x,y,s,w,h)
+ composite(g,src,x,y,s,w,h,compact.matches && f===stops[k+1]?k:-1)
  if(!p)return
  const title=labels[k],font=mix(Math.min(w*.145,h*(narrow?.12:.137)),m?Math.min(w*.091,h*.065):Math.min(w*.075,h*.105),u)
  g.save();g.font=font+'px BoldFace';g.textBaseline='alphabetic'
  let widths=[...title].map(ch=>g.measureText(ch).width-.06*font),total=widths.reduce((a,b)=>a+b)+.06*font
  const arrow=.62*font*(1-u),tw=total+arrow*1.32
- let left=mix((w-tw)/2,m?w*.055:.253*w-tw/2,u),mid=mix(h*(narrow?.728:.694),h*(m?(narrow?.235:.17):.712),u)
+ let left=mix((w-tw)/2,m?w*.055:.253*w-tw/2,u),mid=mix(h*(narrow?.728:.694),h*(m?(narrow?.235:Math.max(.17,96*r/h)):.712),u)
  let start=left
  for(let j=0;j<title.length;j++){
  const v=smooth(p*1.48-j*.06)
@@ -76,10 +84,18 @@ function renderMobile(){
  const image=sheets[row]
  if(!image?.naturalWidth)return
  tile.drawImage(image,576*(pos%6),576*Math.floor(pos/6),576,576,0,0,576,576)
- source=cell;shown=Math.round(frame);draw()
+ source=cell
+ // Use the same rendering throughout the last animation sample, including
+ // the first sample of the reverse transition.
+ shown=n===30?stops[scene+1]:n===0?stops[scene]:Math.round(frame)
+ draw()
 }
 function loadMedia(){
  if(compact.matches){
+  if(!cutouts.src){
+   cutouts.onload=draw
+   cutouts.src='/thp-preview/tools-alpha.webp'
+  }
   if(!sheets.length)for(let i=0;i<3;i++){
    const sheet=new Image()
    sheets.push(sheet)
