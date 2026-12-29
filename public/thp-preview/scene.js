@@ -236,3 +236,29 @@ addEventListener('keydown',e=>{
  const step={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key]
  if(step){e.preventDefault();choose(index+step)}
 })
+
+// Support links from the site's existing navigation and saved bookmarks.
+function followSection(){
+ const hash=location.hash.toLowerCase()
+ if(hash==='#hero-booking'){
+  location.replace(document.getElementById('reserve').href)
+  return
+ }
+ const dest={'#services':1,'#stylists':2,'#about':3,'#call':3}[hash]
+ if(!dest)return
+ let attempts=0
+ function go(){
+  if(location.hash.toLowerCase()!==hash||++attempts>300)return
+  if(opened && index!==dest)show(false)
+  if(!busy() && index!==dest)choose(dest)
+  if(!opened && index===dest && !busy() && !hit.disabled){
+   show(true)
+   if(hash==='#call')panel.querySelector('section:not([hidden]) a')?.focus({preventScroll:true})
+   return
+  }
+  if(!opened||index!==dest)setTimeout(go,50)
+ }
+ go()
+}
+window.addEventListener('hashchange',followSection)
+followSection()

@@ -10,7 +10,7 @@ type NavItem = { label: string; href: string };
 const navLinks: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
-  { label: "Stylists", href: "#about" },
+  { label: "Stylists", href: "#stylists" },
   { label: "About", href: "#about" },
   { label: "Contact Us", href: "#call" },
 ];
