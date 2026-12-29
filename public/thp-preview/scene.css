@@ -147,3 +147,14 @@ header .contact .social:active{transform:scale(.93);background:#fff9}
  .contact{--key:44px;padding:1px 3px}
  .contact .social svg{width:24px;height:24px}
 }
+
+.profile p{margin-bottom:.25em}
+#panel .stylist-ig{
+ display:flex;width:fit-content;min-height:44px;margin:0 0 8px;
+ gap:6px;border:0;font:clamp(14px,1.18vw,18px) BoldFace;
+ letter-spacing:-.035em;touch-action:manipulation
+}
+#panel .stylist-ig svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.stylist-ig .pivot{fill:#f65328;stroke:none}
+.stylist-ig:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:350px){#panel .stylist-ig{gap:4px;font-size:13px}}

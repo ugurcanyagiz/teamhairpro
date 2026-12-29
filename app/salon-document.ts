@@ -13,7 +13,7 @@ export function salonDocument(preview = false) {
 <meta name="description" content="Premium cuts, color, and styling with a calm, modern salon experience.">
 ${metadata}
 <link rel="preload" as="image" href="/thp-preview/tools-alpha.webp" media="(max-width: 740px), (any-pointer: coarse)">
-<link rel="stylesheet" href="/thp-preview/scene.css?v=9">
+<link rel="stylesheet" href="/thp-preview/scene.css?v=10">
 </head>
 <body>
 <main>
@@ -174,6 +174,14 @@ ${metadata}
 <div>
 <h2>Andy Celik</h2>
 <p>Hair stylist</p>
+<a class="stylist-ig" href="https://www.instagram.com/andyhairpro/" target="_blank" rel="noopener noreferrer" aria-label="Andy Celik on Instagram, @andyhairpro">
+<svg aria-hidden="true" viewBox="0 0 28 28">
+<rect x="3.6" y="3.6" width="20.8" height="20.8" rx="6.4"/>
+<circle cx="14" cy="14" r="4.95"/>
+<circle class="pivot" cx="20.15" cy="7.95" r="1.65"/>
+</svg>
+<span>@andyhairpro</span>
+</a>
 <a href="tel:+12019271711">Call the salon ↗</a>
 </div>
 </section>
