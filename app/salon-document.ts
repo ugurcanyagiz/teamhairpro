@@ -13,7 +13,7 @@ export function salonDocument(preview = false) {
 <meta name="description" content="Premium cuts, color, and styling with a calm, modern salon experience.">
 ${metadata}
 <link rel="preload" as="image" href="/thp-preview/tools-alpha.webp" media="(max-width: 740px), (any-pointer: coarse)">
-<link rel="stylesheet" href="/thp-preview/scene.css?v=13">
+<link rel="stylesheet" href="/thp-preview/scene.css?v=14">
 </head>
 <body>
 <main>
@@ -68,9 +68,18 @@ ${metadata}
   <div id="igStatus" role="status">
    <p>Loading Instagram…</p>
    <button hidden id="retryGallery">Try again</button>
-   <a hidden href="https://www.instagram.com/teamhairpro/" target="_blank" rel="noopener noreferrer">Open Instagram ↗</a>
   </div>
   <div id="igMount"></div>
+  <a id="igMore" href="https://www.instagram.com/teamhairpro/" target="_blank" rel="noopener noreferrer" aria-label="Click For More on Instagram, @teamhairpro">
+   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.5" r="1.25" fill="currentColor" stroke="none"/>
+   </svg>
+   <span>Click For More</span>
+   <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+    <circle cx="15" cy="15" r="15" fill="#fff" fill-opacity=".18"/>
+    <path d="M10 20 20 10M10 10h10v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+   </svg>
+  </a>
  </div>
 </dialog>
 <button id="next" aria-label="Next scene">
