@@ -13,7 +13,7 @@ export function salonDocument(preview = false) {
 <meta name="description" content="Premium cuts, color, and styling with a calm, modern salon experience.">
 ${metadata}
 <link rel="preload" as="image" href="/thp-preview/tools-alpha.webp" media="(max-width: 740px), (any-pointer: coarse)">
-<link rel="stylesheet" href="/thp-preview/scene.css?v=10">
+<link rel="stylesheet" href="/thp-preview/scene.css?v=12">
 </head>
 <body>
 <main>
@@ -42,6 +42,37 @@ ${metadata}
 <a id="reserve" href="https://www.vagaro.com/teamhairpro/services"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="24" height="23" rx="6"/><path d="M10 3v6M20 3v6M4 13h22M10 21l3.4 3.2L20 18"/><path fill="#fff1b6" stroke="none" d="M27 0q0 5 5 6-5 1-5 6-1-5-6-6 5-1 6-6"/></svg>Book Now
 </a>
 </header>
+<button id="gallery" aria-haspopup="dialog" aria-controls="gallerySheet" aria-expanded="false">
+<svg viewBox="0 0 36 32" aria-hidden="true">
+ <rect x="4" y="6" width="18" height="21" rx="3" fill="#bd816d" stroke="#fff7ed" transform="rotate(-17 13 17)"/>
+ <rect x="9" y="4" width="18" height="22" rx="3" fill="#fc855d" stroke="#fff7ed" transform="rotate(-6 18 15)"/>
+ <g transform="rotate(8 23 16)">
+  <rect x="14" y="5" width="18" height="22" rx="3" fill="#eb5966" stroke="#fffaf4"/>
+  <circle cx="26.6" cy="10.4" r="1.9" fill="#fff7ef"/>
+  <path d="m16 22 4-6 3.5 4 2-2.5L30 23H16Z" fill="#fff5ea"/>
+ </g>
+</svg>
+<span>Gallery</span>
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<dialog id="gallerySheet" aria-labelledby="galleryName">
+ <div class="gallery-head">
+  <button id="grip" aria-label="Expand gallery" aria-expanded="false"><span></span></button>
+  <div class="gallery-bar">
+   <h2 id="galleryName">Gallery</h2>
+   <a href="https://www.instagram.com/teamhairpro/" rel="noopener noreferrer" target="_blank">@teamhairpro ↗</a>
+   <button id="closeGallery" aria-label="Close gallery">×</button>
+  </div>
+ </div>
+ <div class="gallery-scroll">
+  <div id="igStatus" role="status">
+   <p>Loading Instagram…</p>
+   <button hidden id="retryGallery">Try again</button>
+   <a hidden href="https://www.instagram.com/teamhairpro/" target="_blank" rel="noopener noreferrer">Open Instagram ↗</a>
+  </div>
+  <div id="igMount"></div>
+ </div>
+</dialog>
 <button id="next" aria-label="Next scene">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9L12 16L19 9"/></svg>
 </button>
@@ -192,7 +223,7 @@ ${metadata}
 <a href="tel:+12019271711">201-927-1711 ↗</a>
 </section>
 </aside>
-<script src="/thp-preview/scene.js?v=11">
+<script src="/thp-preview/scene.js?v=12">
 </script>
 </body>
 </html>`;

@@ -77,6 +77,7 @@ function stage(g,src,f,u,r=1){
  return [start/r,(mid-font*.55)/r,tw/r,font*1.1/r]
 }
 const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),g=c.getContext('2d',{alpha:false}),b=$('#next'),hit=$('#hit'),panel=$('#panel'),back=$('#back'),poster=new Image(),rm=matchMedia('(prefers-reduced-motion: reduce)')
+const gallery=$("#gallery"),sheet=$("#gallerySheet")
 let frame=0,target=0,run=0,last=0,shown=0,amount=0,opened=false,source=poster,r=1
 const stops=[0,170,369,585]
 const compact=matchMedia('(max-width: 740px), (any-pointer: coarse)')
@@ -118,10 +119,11 @@ function loadMedia(){
   renderMobile()
  }else if(!v.getAttribute('src'))v.src=v.dataset.src
 }
-function busy(){return opened || amount>0 || frame!==target || Math.abs(shown-target)>5}
+function busy(){return sheet.open||opened || amount>0 || frame!==target || Math.abs(shown-target)>5}
 function choose(i){
  if(busy() || i===index || i<0 || i>=stops.length)return
  index=i
+ if(i!==0){gallery.classList.add('gone');gallery.disabled=true}
  startFrame=frame
  elapsed=0
  target=stops[i]
@@ -132,6 +134,7 @@ compact.addEventListener('change',()=>{loadMedia();sync()})
 
 function draw(){
  if(source===poster&&!poster.naturalWidth)return
+ if(index===0&&shown<25&&gallery.disabled){gallery.disabled=false;gallery.classList.remove('gone')}
  const box=stage(g,source,shown,smooth(amount),r),{k,p}=info(shown)
  hit.disabled=busy()||p<.54||opened||amount>0
  hit.setAttribute('aria-label',labels[k]);hit.textContent=labels[k]
@@ -190,7 +193,7 @@ panel.addEventListener?.('toggle',e=>{
 let contact=null, suppressClickUntil=0
 addEventListener('touchstart',e=>{
  contact=null
- if(opened || amount || e.touches.length!==1 || (window.visualViewport?.scale||1)>1.05)return
+ if(sheet.open || opened || amount || e.touches.length!==1 || (window.visualViewport?.scale||1)>1.05)return
  const t=e.touches[0]
  contact={id:t.identifier,x:t.clientX,y:t.clientY,used:false,blocked:busy()}
 },{passive:true,capture:true})
@@ -222,7 +225,7 @@ addEventListener('click',e=>{
 // Keep momentum events in the same wheel burst until input has gone quiet.
 let wheelLast=-Infinity,wheelSum=0,wheelUsed=false
 addEventListener('wheel',e=>{
- if(opened||e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
+ if(sheet.open||opened||e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
  if(e.cancelable)e.preventDefault()
  const now=performance.now()
  if(now-wheelLast>260){wheelSum=0;wheelUsed=busy()}
@@ -232,7 +235,7 @@ addEventListener('wheel',e=>{
  if(Math.abs(wheelSum)>=16){wheelUsed=true;choose(index+Math.sign(wheelSum))}
 },{passive:false})
 addEventListener('keydown',e=>{
- if(opened||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+ if(sheet.open||opened||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
  const step={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key]
  if(step){e.preventDefault();choose(index+step)}
 })
@@ -262,3 +265,105 @@ function followSection(){
 }
 window.addEventListener('hashchange',followSection)
 followSection()
+
+// Gallery stays independent of the chapter gesture state.
+const sheetHead=sheet.querySelector('.gallery-head'),grip=$('#grip'),mount=$('#igMount'),notice=$('#igStatus')
+let expanded=false,drag=null,ignoreTap=false,loading=false,ready=false,attempt=0
+function sizeGallery(full){
+ expanded=full
+ sheet.style.height=full?'94%':'50%'
+ grip.setAttribute('aria-expanded',String(full))
+ grip.setAttribute('aria-label',full?'Collapse gallery':'Expand gallery')
+}
+function fetchProfile(){
+ if(ready||loading)return
+ loading=true
+ const id=++attempt
+ notice.hidden=false
+ notice.querySelector('p').textContent='Loading Instagram…'
+ const actions=notice.querySelectorAll('button,a')
+ actions.forEach(el=>el.hidden=true)
+ const block=document.createElement('blockquote')
+ block.className='instagram-media'
+ block.dataset.instgrmPermalink='https://www.instagram.com/teamhairpro/'
+ block.dataset.instgrmVersion='14'
+ block.style.cssText='margin:0 auto;width:100%;max-width:540px;min-width:0;border:0;padding:0'
+ mount.replaceChildren(block)
+ let timeout
+ function finish(ok){
+  if(id!==attempt||!loading)return
+  clearTimeout(timeout)
+  observer.disconnect()
+  ready=ok;loading=false;notice.hidden=ok
+  if(!ok){
+   mount.replaceChildren()
+   notice.querySelector('p').textContent='Instagram preview unavailable. You can still visit @teamhairpro.'
+   actions.forEach(el=>el.hidden=false)
+  }
+ }
+ const observer=new MutationObserver(()=>{
+  const iframe=mount.querySelector('iframe')
+  if(!iframe)return
+  iframe.title='Team Hair Pro on Instagram'
+  if(iframe.getBoundingClientRect().height>230)finish(true)
+ })
+ observer.observe(mount,{subtree:true,childList:true,attributes:true,attributeFilter:['height','style']})
+ timeout=setTimeout(()=>finish(false),12500)
+ function processProfile(){
+  try{window.instgrm?.Embeds?.process()}catch{finish(false)}
+ }
+ if(window.instgrm?.Embeds)processProfile()
+ else{
+  document.getElementById('profileLoader')?.remove()
+  const script=document.createElement('script')
+  script.id='profileLoader';script.async=true
+  script.src='https://www.instagram.com/embed.js'
+  script.onload=processProfile;script.onerror=()=>finish(false)
+  document.body.appendChild(script)
+ }
+}
+gallery.onclick=()=>{
+ if(busy()||index!==0)return
+ contact=null
+ sizeGallery(false)
+ sheet.showModal()
+ gallery.setAttribute('aria-expanded','true')
+ sheet.querySelector('.gallery-scroll').scrollTop=0
+ fetchProfile()
+}
+$('#retryGallery').onclick=fetchProfile
+$('#closeGallery').onclick=()=>sheet.close()
+sheet.addEventListener('close',()=>{
+ drag=null;contact=null;ignoreTap=false
+ gallery.setAttribute('aria-expanded','false')
+ gallery.focus({preventScroll:true})
+})
+sheet.addEventListener('click',e=>{
+ if(e.target!==sheet)return
+ const box=sheet.getBoundingClientRect()
+ if(e.clientY<box.top||e.clientX<box.left||e.clientX>box.right)sheet.close()
+})
+grip.onclick=e=>{if(!ignoreTap||!e.detail)sizeGallery(!expanded);ignoreTap=false}
+sheetHead.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||e.target.closest('a,#closeGallery'))return
+ ignoreTap=false
+ drag={id:e.pointerId,y:e.clientY,height:sheet.getBoundingClientRect().height}
+ e.target.setPointerCapture(e.pointerId)
+})
+sheetHead.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return
+ const dy=drag.y-e.clientY
+ if(Math.abs(dy)<5&&!ignoreTap)return
+ ignoreTap=true
+ sheet.style.transition='none'
+ sheet.style.height=Math.max(innerHeight*.36,Math.min(innerHeight*.94,drag.height+dy))+'px'
+})
+function finishDrag(e){
+ if(!drag||drag.id!==e.pointerId)return
+ const dy=e.type==='pointercancel'?0:drag.y-e.clientY
+ drag=null;sheet.style.transition=''
+ if(!expanded&&dy< -90){sheet.close();return}
+ sizeGallery(Math.abs(dy)>30?dy>0:expanded)
+}
+sheetHead.addEventListener('pointerup',finishDrag)
+sheetHead.addEventListener('pointercancel',finishDrag)
