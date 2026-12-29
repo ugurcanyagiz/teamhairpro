@@ -34,9 +34,7 @@ function stage(g,src,f,u,r=1){
  return [start/r,(mid-font*.55)/r,tw/r,font*1.1/r]
 }
 const $=s=>document.querySelector(s),v=$('video'),c=$('canvas'),g=c.getContext('2d',{alpha:false}),b=$('#next'),hit=$('#hit'),panel=$('#panel'),back=$('#back'),poster=new Image(),rm=matchMedia('(prefers-reduced-motion: reduce)')
-const span=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight)
 let frame=0,target=0,run=0,last=0,shown=0,amount=0,opened=false,source=poster,r=1
-// Native vertical scrolling remains available even before the media is ready.
 const stops=[0,170,369,585]
 const compact=matchMedia('(max-width: 740px), (any-pointer: coarse)')
 let index=0, startFrame=0, elapsed=0
@@ -68,31 +66,22 @@ function loadMedia(){
   renderMobile()
  }else if(!v.getAttribute('src'))v.src=v.dataset.src
 }
+function busy(){return opened || amount>0 || frame!==target || Math.abs(shown-target)>5}
 function choose(i){
- if(opened || i===index || i<0 || i>=stops.length)return
+ if(busy() || i===index || i<0 || i>=stops.length)return
  index=i
  startFrame=frame
  elapsed=0
  target=stops[i]
+ hit.disabled=true
  schedule()
 }
-const stepHeight=()=>Math.max(1,document.querySelector('.snap').offsetHeight)
-function modeChanged(){
- if(compact.matches){
-  index=stops.reduce((best,t,i)=>Math.abs(t-frame)<Math.abs(stops[best]-frame)?i:best,0)
-  target=stops[index]; startFrame=frame;elapsed=0
-  scrollTo({top:index*stepHeight(),behavior:'instant'})
- }else{
-  scrollTo({top:frame/610*span(),behavior:'instant'})
- }
- loadMedia();sync()
-}
-compact.addEventListener('change',modeChanged)
+compact.addEventListener('change',()=>{loadMedia();sync()})
 
 function draw(){
  if(source===poster&&!poster.naturalWidth)return
  const box=stage(g,source,shown,smooth(amount),r),{k,p}=info(shown)
- hit.disabled=(compact.matches&&Math.abs(shown-target)>12)||p<.54||opened||amount>0
+ hit.disabled=busy()||p<.54||opened||amount>0
  hit.setAttribute('aria-label',labels[k]);hit.textContent=labels[k]
  if(box){for(const [i,n] of ['left','top','width','height'].entries())hit.style[n]=box[i]+'px'}
  b.classList.toggle('up',shown>=575);b.setAttribute('aria-label',shown>=575?'Back to top':'Next scene')
@@ -104,34 +93,25 @@ function resize(){
 function seek(){if(v.readyState>=1&&!v.seeking&&Math.abs(v.currentTime-Math.round(frame)/48)>.009)v.currentTime=Math.round(frame)/48}
 function tick(now){
  run=0;let dt=Math.min(.05,(now-last)/1000);last=now
- if(!opened&&!amount&&compact.matches){
+ if(!opened&&!amount){
  elapsed=Math.min(duration,elapsed+dt)
  frame=rm.matches||elapsed>=duration?target:mix(startFrame,target,smooth(elapsed/duration))
- renderMobile();if(sheets.some(img=>img.complete&&!img.naturalWidth))seek()
- }else if(!opened&&!amount){frame+=(target-frame)*(1-Math.exp(-17*dt));if(Math.abs(target-frame)<.35||rm.matches)frame=target;seek()}
+ if(compact.matches)renderMobile()
+ if(!compact.matches||sheets.some(img=>img.complete&&!img.naturalWidth)){seek();if(frame===target&&!v.seeking)draw()}
+ }
  if(amount!==Number(opened)){amount=rm.matches?Number(opened):clamp(amount+(opened?1:-1)*dt/.46);draw()
  if(!amount){hit.focus({preventScroll:true});sync()}}
  if((!opened&&frame!==target)||amount!==Number(opened))schedule()
 }
 function schedule(){if(!run){last=performance.now();run=requestAnimationFrame(tick)}}
-function sync(){
- if(opened)return
- if(compact.matches){
-  const position=Math.min(3,Math.max(0,scrollY/stepHeight()))
-  if(Math.abs(position-index)>.49)choose(Math.round(position))
-  schedule();return
- }
- let f=clamp(scrollY/span())*610
- target=rm.matches?(f<85?0:f<280?170:f<460?369:585):f
- schedule()
-}
+function sync(){if(!opened)schedule()}
 function show(on){
  if(opened===on)return
  opened=on
  document.documentElement.classList.toggle('inside',on)
  panel.inert=!on;panel.setAttribute('aria-hidden',String(!on));b.disabled=on
  if(on){
- 
+ contact=null
  let k=info(shown).k
  Array.from(panel.children).forEach((e,i)=>e.hidden=i!==k)
  panel.scrollTop=0;back.focus({preventScroll:true})
@@ -140,11 +120,11 @@ function show(on){
 }
 hit.onclick=()=>show(true);back.onclick=()=>show(false)
 addEventListener('keydown',e=>{if(e.key==='Escape')show(false)})
-b.onclick=()=>{if(compact.matches){const i=(index+1)%stops.length;choose(i);scrollTo({top:i*stepHeight(),behavior:'instant'});return}let f=610*scrollY/span();scrollTo({top:([170,369,585,610].find(x=>x>f+1&&f<575)||0)*span()/610,behavior:rm.matches?'instant':'smooth'})}
+b.onclick=()=>choose((index+1)%stops.length)
 poster.onload=draw;poster.src=v.poster
 v.onloadeddata=()=>{if(compact.matches&&sheets.every(img=>img.naturalWidth))return;source=v;draw();sync();seek()}
 v.onseeked=()=>{if(compact.matches&&sheets.every(img=>img.naturalWidth))return;if(!opened){source=v;shown=Math.round(v.currentTime*48);draw();seek()}}
-addEventListener('scroll',sync,{passive:true});addEventListener('resize',()=>{resize();sync()});rm.addEventListener('change',sync)
+addEventListener('resize',()=>{resize();sync()});rm.addEventListener('change',sync)
 document.fonts.load?.('60px BoldFace').then(draw);document.fonts.ready.then(draw);resize();loadMedia();sync()
 panel.addEventListener?.('toggle',e=>{
  if(!opened||!e.target.open)return
@@ -152,24 +132,53 @@ panel.addEventListener?.('toggle',e=>{
  if(rect.y<area.y||rect.bottom+105>area.bottom)panel.scrollTo({top:panel.scrollTop+rect.y-area.y,behavior:rm.matches?'instant':'smooth'})
 },true)
 
-// Short swipes can fall below a browser's snap threshold. Complete just one
-// adjacent step on release, leaving native scroll in charge on cancellation.
-let swipeStart
+// The page never scrolls. A contact owns one transition until lift or cancel.
+let contact=null, suppressClickUntil=0
 addEventListener('touchstart',e=>{
- swipeStart=null
- if(!compact.matches||opened||amount||e.touches.length!==1)return
+ contact=null
+ if(opened || amount || e.touches.length!==1 || (window.visualViewport?.scale||1)>1.05)return
  const t=e.touches[0]
- swipeStart={x:t.clientX,y:t.clientY,from:index}
-},{passive:true})
-addEventListener('touchcancel',()=>{swipeStart=null},{passive:true})
-addEventListener('touchend',e=>{
- const a=swipeStart
- swipeStart=null
- if(!a||opened||e.touches.length||!compact.matches||!e.changedTouches.length)return
- const t=e.changedTouches[0],dy=a.y-t.clientY
- if(Math.abs(dy)<32||Math.abs(dy)<1.2*Math.abs(t.clientX-a.x))return
- const i=Math.max(0,Math.min(3,a.from+Math.sign(dy)))
+ contact={id:t.identifier,x:t.clientX,y:t.clientY,used:false,blocked:busy()}
+},{passive:true,capture:true})
+function swipe(e,t){
+ if(!contact||opened||!t||t.identifier!==contact.id)return
+ const dy=contact.y-t.clientY, dx=contact.x-t.clientX
+ if(!contact.used && (Math.abs(dy)<28||Math.abs(dy)<1.15*Math.abs(dx)))return
  if(e.cancelable)e.preventDefault()
- scrollTo({top:i*stepHeight(),behavior:'instant'})
- choose(i)
+ suppressClickUntil=performance.now()+320
+ if(contact.used)return
+ contact.used=true
+ if(!contact.blocked)choose(index+Math.sign(dy))
+}
+addEventListener('touchmove',e=>{
+ if(e.touches.length!==1){contact=null;return}
+ swipe(e,e.touches[0])
+},{passive:false,capture:true})
+addEventListener('touchend',e=>{
+ if(!e.touches.length)swipe(e,e.changedTouches[0])
+ contact=null
+},{passive:false,capture:true})
+addEventListener('touchcancel',()=>{contact=null},{passive:true,capture:true})
+addEventListener('click',e=>{
+ if(e.detail && performance.now()<suppressClickUntil){
+  e.preventDefault();e.stopImmediatePropagation()
+ }
+},true)
+
+// Keep momentum events in the same wheel burst until input has gone quiet.
+let wheelLast=-Infinity,wheelSum=0,wheelUsed=false
+addEventListener('wheel',e=>{
+ if(opened||e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
+ if(e.cancelable)e.preventDefault()
+ const now=performance.now()
+ if(now-wheelLast>260){wheelSum=0;wheelUsed=busy()}
+ wheelLast=now
+ if(wheelUsed||contact)return
+ wheelSum+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+ if(Math.abs(wheelSum)>=20){wheelUsed=true;choose(index+Math.sign(wheelSum))}
 },{passive:false})
+addEventListener('keydown',e=>{
+ if(opened||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+ const step={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key]
+ if(step){e.preventDefault();choose(index+step)}
+})

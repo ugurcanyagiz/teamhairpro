@@ -1,5 +1,5 @@
 @font-face{font-family:I;src:url(/thp-preview/regular.ttf)}
-*{box-sizing:border-box}body{margin:0;color:#271e23;background:#fbd8de;font:14px I,Arial,sans-serif}main{height:510vh;height:510svh}canvas{position:fixed;inset:0;width:100%;height:100%}video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+*{box-sizing:border-box}body{margin:0;color:#271e23;background:#fbd8de;font:14px I,Arial,sans-serif}main{height:100%}canvas{position:fixed;inset:0;width:100%;height:100%}video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 header{position:fixed;top:max(4vh,env(safe-area-inset-top));left:4%;right:4%;display:flex;gap:10px}a,button{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 19px;text-decoration:none;color:inherit;background:#ffffff24;border:1px solid #271e2340;border-radius:44px;transition:background .25s;cursor:pointer}a:hover,button:hover{background:#ffffff88}a:last-child{margin-left:auto;background:#271e23;color:white}a:last-child:hover{background:#553943}
 footer{position:fixed;bottom:max(2.6vh,env(safe-area-inset-bottom));width:100%;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent);opacity:.72;mix-blend-mode:multiply}
 .track,.set{display:flex;width:max-content;align-items:center}.track{animation:slide 34s linear infinite}.set{justify-content:space-around;width:max(100vw,1050px)}img{width:112px;height:44px;object-fit:contain;filter:grayscale(1)}footer:hover .track{animation-play-state:paused}@keyframes slide{to{transform:translateX(-50%)}}
@@ -59,14 +59,12 @@ header a{white-space:nowrap}
 #reserve:hover{transform:translateY(-2px);box-shadow:0 8px 20px #ae15484a}
 #reserve:active{transform:scale(.96)}
 #reserve:focus-visible{outline:3px solid #291026;outline-offset:3px}
-.snap{display:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0}
+html:not(.inside) body{touch-action:pan-x pinch-zoom}
+main,canvas{touch-action:pan-x pinch-zoom}
+#panel{touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
 @media(max-width:740px),(any-pointer:coarse){
- html{scroll-snap-type:y mandatory;overscroll-behavior-y:none}
- main{height:auto}
- .snap{display:block;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always}
- html.inside{overflow:hidden}
- canvas{pointer-events:none}
- #panel{touch-action:pan-y pinch-zoom}
  #next{width:44px;height:44px}
 }
 @media(max-width:740px),(max-height:530px){
