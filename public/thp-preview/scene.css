@@ -161,15 +161,14 @@ header .contact .social:active{transform:scale(.93);background:#fff9}
 
 /* The logo scene's gallery control and modal bottom sheet. */
 #gallery{
- top:calc(47% + min(19vw,15vh) + 14px);bottom:auto;
- width:auto;min-width:154px;height:48px;padding:0 17px 0 13px;gap:10px;
- font:16px BoldFace;letter-spacing:-.04em;white-space:nowrap;
- background:linear-gradient(165deg,#fffdf9ee,#f6e4daf2 70%,#fff8f1);
- border:1px solid #fffaf5;box-shadow:inset 0 2px 3px #fff,inset 0 -3px 5px #b981642e,0 1px 1px #a75b432b,0 6px 13px #a0534524;
+ top:calc(47% + min(19vw,15vh) + clamp(30px,4.8vh,52px));bottom:auto;
+ width:auto;min-width:178px;height:56px;padding:0 12px;gap:10px;
+ font:clamp(20px,2.2vw,24px) BoldFace;letter-spacing:-.045em;white-space:nowrap;
+ background:transparent;border:0;box-shadow:none;
  transition:opacity .24s, transform .34s cubic-bezier(.2,.75,.2,1), visibility 0s;
 }
-#gallery svg:first-child{width:32px;height:30px;filter:drop-shadow(0 2px 2px #7e35272b);transition:transform .25s}
-#gallery svg:last-child{width:15px;height:15px;margin-left:5px}
+#gallery svg:first-child{width:44px;height:40px;filter:drop-shadow(0 2px 2px #7e35272b);transition:transform .25s}
+#gallery svg:last-child{width:18px;height:18px;margin-left:1px;color:#c94330}
 #gallery:hover svg:first-child{transform:rotate(-7deg) translateY(-2px)}
 #gallery:active{transform:translateX(-50%) scale(.96)}
 #gallery.gone{opacity:0;transform:translate(-50%,-12px) scale(.88);visibility:hidden;pointer-events:none;transition:opacity .19s,transform .26s,visibility 0s .26s}
@@ -193,7 +192,7 @@ header .contact .social:active{transform:scale(.93);background:#fff9}
 #galleryName{font-size:clamp(23px,5vw,30px);margin:0}
 #gallerySheet .gallery-bar a{font:13px I;padding:0;border:0;background:none}
 #gallerySheet #closeGallery{margin-left:auto;font:25px I;height:40px;width:40px}
-.gallery-scroll{overflow:auto;flex:1;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;padding:0 0 max(20px,env(safe-area-inset-bottom))}
+.gallery-scroll{overflow:auto;flex:1;overscroll-behavior:contain;touch-action:auto;padding:0 0 max(20px,env(safe-area-inset-bottom))}
 #igMount{margin:auto;width:min(100%,540px)}
 #igMount iframe{display:block!important;min-width:0!important;width:100%!important;margin:0 auto!important;border:0!important}
 #igStatus{text-align:center;padding:clamp(12px,4vh,42px) 12px}
@@ -201,5 +200,14 @@ header .contact .social:active{transform:scale(.93);background:#fff9}
 #igStatus button,#igStatus a{padding:0 14px;width:auto;font-size:14px;height:44px;margin:4px}
 html:has(#gallerySheet[open]) body{touch-action:auto}
 #gallery:focus-visible,#gallerySheet :focus-visible{outline:2px solid #b52446;outline-offset:-3px}
-@media(max-height:540px){#gallery{height:42px;top:calc(47% + min(19vw,15vh) + 7px)}}
+@media(max-height:540px){#gallery{height:42px;top:calc(47% + min(19vw,15vh) + 12px)}}
 @media(max-width:360px){.gallery-bar{gap:8px}#gallerySheet .gallery-bar a{font-size:12px}}
+
+
+#igMount article{padding:0 0 22px}
+#igMount .post-media{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;align-items:center;background:#f7eee9}
+#igMount .post-media :is(img,video){position:static;flex:0 0 100%;width:100%;height:auto;min-width:0;max-height:72dvh;aspect-ratio:4/5;object-fit:contain;scroll-snap-align:start;opacity:1;pointer-events:auto}
+#igMount article a{padding:0 16px;background:none;color:inherit;border:none;font:15px BoldFace}
+#igMount article p{margin:0 16px;font:14px/1.5 I;white-space:pre-line;overflow-wrap:anywhere}
+#gallerySheet #morePosts{display:flex;width:auto;margin:6px auto;padding:0 22px}
+#gallerySheet #morePosts[hidden]{display:none}

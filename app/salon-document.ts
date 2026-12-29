@@ -13,7 +13,7 @@ export function salonDocument(preview = false) {
 <meta name="description" content="Premium cuts, color, and styling with a calm, modern salon experience.">
 ${metadata}
 <link rel="preload" as="image" href="/thp-preview/tools-alpha.webp" media="(max-width: 740px), (any-pointer: coarse)">
-<link rel="stylesheet" href="/thp-preview/scene.css?v=12">
+<link rel="stylesheet" href="/thp-preview/scene.css?v=13">
 </head>
 <body>
 <main>
@@ -223,9 +223,10 @@ ${metadata}
 <a href="tel:+12019271711">201-927-1711 ↗</a>
 </section>
 </aside>
-<script src="/thp-preview/scene.js?v=12">
+<script src="/thp-preview/scene.js?v=13">
 </script>
 </body>
 </html>`;
 
 }
+

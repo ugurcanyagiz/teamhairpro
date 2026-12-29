@@ -322,6 +322,82 @@ function fetchProfile(){
   document.body.appendChild(script)
  }
 }
+// Page through the salon's own media when connected. Keep the public
+// Instagram preview available if the account has not yet been linked.
+const feedScroll=sheet.querySelector('.gallery-scroll')
+const more=document.createElement('button')
+more.id='morePosts'
+more.hidden=true
+feedScroll.append(more)
+let cursor='',pending=false,finished=false,preview=false
+const seenPosts=new Set()
+function postCard(post){
+ const card=document.createElement('article')
+ const row=document.createElement('div')
+ row.className='post-media'
+ for(const asset of post.assets){
+  const media=document.createElement(asset.video?'video':'img')
+  if(asset.video){
+   media.controls=true
+   media.playsInline=true
+   media.preload='none'
+   if(asset.poster)media.poster=asset.poster
+   media.setAttribute('aria-label',post.caption||'Team Hair Pro video')
+  }else{
+   media.loading='lazy'
+   media.alt=post.caption||'Team Hair Pro'
+  }
+  media.src=asset.src
+  row.append(media)
+ }
+ const link=document.createElement('a')
+ link.href=post.href
+ link.rel='noopener noreferrer'
+ link.target='_blank'
+ link.textContent='@teamhairpro ↗'
+ card.append(row,link)
+ if(post.caption){
+  const caption=document.createElement('p')
+  caption.textContent=post.caption
+  card.append(caption)
+ }
+ return card
+}
+const endWatch=new IntersectionObserver(entries=>{
+ if(sheet.open&&entries.some(entry=>entry.isIntersecting))loadPosts()
+},{root:feedScroll,rootMargin:'0px 0px 400px'})
+async function loadPosts(){
+ if(preview){fetchProfile();return}
+ if(pending||finished)return
+ pending=true
+ endWatch.disconnect()
+ more.hidden=true
+ try{
+  const response=await fetch('/api/salon-gallery?after='+encodeURIComponent(cursor),{signal:AbortSignal.timeout(9500)})
+  if(response.status!==200)throw new Error()
+  const {posts,next}=await response.json()
+  if(!posts.length&&!seenPosts.size)throw new Error()
+  notice.hidden=true
+  for(const post of posts){
+   if(seenPosts.has(post.id))continue
+   seenPosts.add(post.id)
+   mount.append(postCard(post))
+  }
+  finished=!next||next===cursor
+  if(!finished){
+   cursor=next
+   more.textContent='Load more'
+   more.hidden=false
+   endWatch.observe(more)
+  }
+ }catch{
+  if(!seenPosts.size){preview=true;fetchProfile()}
+  else{more.textContent='Try again';more.hidden=false}
+ }finally{pending=false}
+}
+more.onclick=loadPosts
+sheet.addEventListener('close',()=>mount.querySelectorAll('video').forEach(video=>video.pause()))
+
 gallery.onclick=()=>{
  if(busy()||index!==0)return
  contact=null
@@ -329,7 +405,7 @@ gallery.onclick=()=>{
  sheet.showModal()
  gallery.setAttribute('aria-expanded','true')
  sheet.querySelector('.gallery-scroll').scrollTop=0
- fetchProfile()
+ loadPosts()
 }
 $('#retryGallery').onclick=fetchProfile
 $('#closeGallery').onclick=()=>sheet.close()
@@ -367,3 +443,4 @@ function finishDrag(e){
 }
 sheetHead.addEventListener('pointerup',finishDrag)
 sheetHead.addEventListener('pointercancel',finishDrag)
+
