@@ -3,18 +3,42 @@ function info(f){
  const k=f<283?0:f<471?1:2
  return {k,p:smooth((f-[89,283,471][k])/36)*smooth(([283,471,680][k]-f)/31)}
 }
+// Sample the four corners from the current frame. Feather only its outer margin.
+const tint=document.createElement('canvas'),layer=document.createElement('canvas')
+tint.width=tint.height=2
+const tone=tint.getContext('2d'),art=layer.getContext('2d')
+function composite(g,src,x,y,s,w,h){
+ const width=src.videoWidth||src.naturalWidth||src.width
+ if(!width)return
+ for(let i=0;i<4;i++){
+  const col=i%2,row=i>>1
+  tone.drawImage(src,col*(width-8),row*(width-8),8,8,col,row,1,1)
+ }
+ g.imageSmoothingEnabled=true
+ g.drawImage(tint,-w/2,-h/2,2*w,2*h)
+ const n=Math.min(width,1080)
+ if(layer.width!==n)layer.width=layer.height=n
+ art.globalCompositeOperation='source-over'
+ art.drawImage(src,0,0,n,n)
+ art.globalCompositeOperation='destination-in'
+ for(const gradient of [art.createLinearGradient(0,0,n,0),art.createLinearGradient(0,0,0,n)]){
+  gradient.addColorStop(0,'transparent')
+  gradient.addColorStop(.085,'black')
+  gradient.addColorStop(.915,'black')
+  gradient.addColorStop(1,'transparent')
+  art.fillStyle=gradient
+  art.fillRect(0,0,n,n)
+ }
+ g.drawImage(layer,x,y,s,s)
+}
 function stage(g,src,f,u,r=1){
- const {width:w,height:h}=g.canvas,m=w<740*r||w<h*.99,narrow=h<530*r
+ const {width:w,height:h}=g.canvas,m=w<=739*r||w<=h*.99,narrow=h<530*r
  const {k,p}=info(f),a=smooth((f-44)/97)
  const dim=Math.min(w,.79*h),size=mix(dim,Math.min(w*.94,h*(narrow?.44:.55)),a)
  const s=Math.max(1,Math.round(mix(size,m?Math.min(w*.18,h*.104):Math.min(.42*w,.48*h),u)))
- const cx=mix(w*.5,w*(m?.745:.253),u),cy=mix(h*mix(.47,narrow?.435:.37,a),h*(m?(narrow?.235:.17):.422),u)
+ const cx=mix(w*.5,w*(m?.745:.253),u),cy=mix(h*mix(.47,narrow?.435:.37,a),h*(m?(narrow?.235:Math.max(.17,96*r/h)):.422),u)
  const x=Math.max(0,Math.round(cx-s/2)),y=Math.max(0,Math.round(cy-s/2))
- g.imageSmoothingEnabled=true;g.drawImage(src,x,y,s,s);g.imageSmoothingEnabled=false
- if(x)g.drawImage(g.canvas,x,y,1,s,0,y,x,s)
- if(w>x+s)g.drawImage(g.canvas,x+s-1,y,1,s,x+s,y,w-x-s,s)
- if(y)g.drawImage(g.canvas,0,y,w,1,0,0,w,y)
- if(h>y+s)g.drawImage(g.canvas,0,y+s-1,w,1,0,y+s,w,h-y-s)
+ composite(g,src,x,y,s,w,h)
  if(!p)return
  const title=labels[k],font=mix(Math.min(w*.145,h*(narrow?.12:.137)),m?Math.min(w*.091,h*.065):Math.min(w*.075,h*.105),u)
  g.save();g.font=font+'px BoldFace';g.textBaseline='alphabetic'
@@ -129,7 +153,7 @@ document.fonts.load?.('60px BoldFace').then(draw);document.fonts.ready.then(draw
 panel.addEventListener?.('toggle',e=>{
  if(!opened||!e.target.open)return
  let summary=e.target.firstElementChild,rect=summary.getBoundingClientRect(),area=panel.getBoundingClientRect()
- if(rect.y<area.y||rect.bottom+105>area.bottom)panel.scrollTo({top:panel.scrollTop+rect.y-area.y,behavior:rm.matches?'instant':'smooth'})
+ if(e.target.parentElement.classList.contains("catalog")||rect.y<area.y||rect.bottom+105>area.bottom)panel.scrollTo({top:panel.scrollTop+rect.y-area.y,behavior:rm.matches?'instant':'smooth'})
 },true)
 
 // The page never scrolls. A contact owns one transition until lift or cancel.

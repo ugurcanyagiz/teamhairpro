@@ -14,7 +14,7 @@ const documentMarkup = String.raw`<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Team Hair Pro — Signature</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/thp-preview/scene.css?v=4">
+<link rel="stylesheet" href="/thp-preview/scene.css?v=5">
 </head>
 <body>
 <main>
@@ -58,156 +58,102 @@ const documentMarkup = String.raw`<!doctype html>
 </button>
 <button id="back" aria-label="Close">×</button>
 <aside id="panel" aria-label="Category details" aria-hidden="true" inert>
-<section hidden>
-<details name="services" open>
-<summary>Styling & Finish</summary>
+<section class="catalog" hidden>
+<details name="services">
+<summary><span>Styling &amp; Care</span><small>5</small></summary>
 <div class="rows">
 <details>
-<summary>
-<span>Blow Dry</span>
-<small>30 min</small>
-<b>$50</b>
-</summary>
-<p>A professional wash-and-blowout service using expert brushwork to deliver smooth body, movement, and a refined finish.</p>
+<summary><span>Blow-Dry <small>30 min</small></span><b>$50</b></summary>
+<p>A brush blowout for a smooth finish. The salon currently has no stylist specializing in Afro-textured hair.</p>
 </details>
 <details>
-<summary>
-<span>Blow Dry</span>
-<small>45 min</small>
-<b>$75</b>
-</summary>
-<p>An extended blowout session for extra detailing, sleekness, and shine—ideal before events or when you want a long-lasting polished style.</p>
+<summary><span>Blow-Dry <small>45 min</small></span><b>$75</b></summary>
+<p>A longer appointment for a polished blowout. The salon currently has no stylist specializing in Afro-textured hair.</p>
 </details>
 <details>
-<summary>
-<span>Blow Dry with Iron</span>
-<small>45 min</small>
-<b>$75</b>
-</summary>
-<p>A smooth blow-dry enhanced with precision iron finishing for a sleek, glossy result with elevated definition and hold.</p>
+<summary><span>Blow-Dry with Iron</span><b>$75</b></summary>
+<p>A blowout finished with an iron for extra definition and shine.</p>
 </details>
 <details>
-<summary>
-<span>Updo</span>
-<small>60 min</small>
-<b>$150</b>
-</summary>
-<p>An elegant, occasion-focused updo designed for weddings, celebrations, and formal events with secure structure and refined detail.</p>
+<summary><span>Updo</span><b>$150</b></summary>
+<p>An upstyle for weddings, proms and formal occasions.</p>
+</details>
+<details>
+<summary><span>Vitamino Color Treatment</span><b>$35</b></summary>
+<p>L’Oréal Professionnel Vitamino Color Spectrum softens color-treated hair with controlled heat. Available on its own or with a cut, color or blowout.</p>
 </details>
 </div>
 </details>
-<details name="services" >
-<summary>Haircuts</summary>
+<details name="services">
+<summary><span>Color</span><small>3</small></summary>
 <div class="rows">
 <details>
-<summary>
-<span>Men's Haircut</span>
-<small>30 min</small>
-<b>$45</b>
-</summary>
-<p>A tailored men's haircut crafted to suit your features, routine, and personal style with clean, intentional finishing.</p>
+<summary><span>L’Oréal INOA</span><b>$120</b></summary>
+<p>Change your shade or cover gray hair.</p>
 </details>
 <details>
-<summary>
-<span>Women's Haircut</span>
-<small>60 min</small>
-<b>$120</b>
-</summary>
-<p>A personalized haircut and shape refinement designed to complement your face shape and support versatile at-home styling.</p>
+<summary><span>L’Oréal Majirel</span><b>$100</b></summary>
+<p>Long-lasting color with rich coverage and shine.</p>
 </details>
 <details>
-<summary>
-<span>Girl's Haircut (Ages 10–15)</span>
-<small>45 min</small>
-<b>$70</b>
-</summary>
-<p>A gentle, age-appropriate haircut for young guests with attention to comfort, natural movement, and easy maintenance.</p>
-</details>
-<details>
-<summary>
-<span>Clean-Up Cut</span>
-<small>30 min</small>
-<b>$70</b>
-</summary>
-<p>A quick refresh trim to maintain your current shape, remove split ends, and keep hair looking healthy and polished between major cuts.</p>
+<summary><span>Double Process Color</span><b>$250</b></summary>
+<p>Hair is lightened first, then a new shade is applied.</p>
 </details>
 </div>
 </details>
-<details name="services" >
-<summary>Color Services</summary>
+<details name="services">
+<summary><span>Haircuts</span><small>3</small></summary>
 <div class="rows">
 <details>
-<summary>
-<span>L'Oréal INOA Color</span>
-<small>75 min</small>
-<b>$120</b>
-</summary>
-<p>A premium INOA color application for rich, even tone and luminous shine while helping preserve overall hair comfort.</p>
+<summary><span>Women’s Haircut</span><b>$120</b></summary>
+<p>A personalized cut shaped around your features, style and daily routine.</p>
 </details>
 <details>
-<summary>
-<span>L'Oréal Majirel Color</span>
-<small>75 min</small>
-<b>$100</b>
-</summary>
-<p>Long-wear Majirel color service delivering vibrant depth, dependable coverage, and a smooth, radiant finish.</p>
+<summary><span>Men’s Haircut</span><b>Ask for price</b></summary>
+<p>A cut tailored to your preferences. Call the salon for pricing. <a href="tel:+12019271711">201-927-1711</a></p>
 </details>
 <details>
-<summary>
-<span>Highlights</span>
-<small>180 min</small>
-<b>$225–$350</b>
-</summary>
-<p>A dimensional highlighting service to add brightness and movement with a customized placement strategy.<em>Consultation required</em>
-</p>
-</details>
-<details>
-<summary>
-<span>Balayage</span>
-<small>180 min</small>
-<b>$225–$350</b>
-</summary>
-<p>A soft, blended balayage technique for natural-looking transitions, depth, and lived-in elegance.<em>Consultation required</em>
-</p>
-</details>
-<details>
-<summary>
-<span>Partial Highlights</span>
-<small>120 min</small>
-<b>$225</b>
-</summary>
-<p>Targeted highlights focused on key zones for subtle brightness and dimension without a full-head color commitment.<em>Consultation required</em>
-</p>
-</details>
-<details>
-<summary>
-<span>Partial Balayage</span>
-<small>120 min</small>
-<b>$225</b>
-</summary>
-<p>Selective balayage placement that softly lifts and contours specific areas for a naturally enhanced result.<em>Consultation required</em>
-</p>
+<summary><span>Girls’ Haircut</span><b>$70</b></summary>
+<p>A gentle, age-appropriate cut for younger clients.</p>
 </details>
 </div>
 </details>
-<details name="services" >
-<summary>Treatments</summary>
+<details name="services">
+<summary><span>Highlights &amp; Balayage</span><small>4</small></summary>
 <div class="rows">
 <details>
-<summary>
-<span>Nourishing Treatment</span>
-<small>15 min</small>
-<b>$35</b>
-</summary>
-<p>A conditioning boost that improves softness, shine, and manageability while supporting healthier-looking hair.</p>
+<summary><span>Highlights</span><b>$350</b></summary>
+<p>Highlights add brightness and contrast throughout the hair.</p>
 </details>
 <details>
-<summary>
-<span>Keratin Complex</span>
-<small>180 min</small>
-<b>$350</b>
-</summary>
-<p>A smoothing treatment to reduce frizz, enhance shine, and improve daily styling control with lasting results.</p>
+<summary><span>Partial Highlights</span><b>$225</b></summary>
+<p>Lighten selected sections for subtle contrast.</p>
+</details>
+<details>
+<summary><span>Balayage</span><b>$350</b></summary>
+<p>Hand-painted color creates a soft blend that grows out naturally.</p>
+</details>
+<details>
+<summary><span>Partial Balayage</span><b>$225</b></summary>
+<p>Hand-painted accents brighten selected areas.</p>
+</details>
+</div>
+</details>
+<details name="services">
+<summary><span>Thermal Straightening</span><small>1</small></summary>
+<div class="rows">
+<details>
+<summary><span>Keratin Complex</span><b>$350</b></summary>
+<p>A keratin smoothing treatment for frizz control and shine.</p>
+</details>
+</div>
+</details>
+<details name="services">
+<summary><span>Extensions</span><small>1</small></summary>
+<div class="rows">
+<details>
+<summary><span>Extension Removal</span><b>$200</b></summary>
+<p>Removal of existing hair extensions.</p>
 </details>
 </div>
 </details>
@@ -227,7 +173,7 @@ const documentMarkup = String.raw`<!doctype html>
 <a href="tel:+12019271711">201-927-1711 ↗</a>
 </section>
 </aside>
-<script src="/thp-preview/scene.js?v=4">
+<script src="/thp-preview/scene.js?v=5">
 </script>
 </body>
 </html>`;
