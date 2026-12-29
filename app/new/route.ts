@@ -14,7 +14,7 @@ const documentMarkup = String.raw`<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Team Hair Pro — Signature</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/thp-preview/scene.css?v=5">
+<link rel="stylesheet" href="/thp-preview/scene.css?v=6">
 </head>
 <body>
 <main>
